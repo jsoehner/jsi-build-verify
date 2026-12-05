@@ -1,11 +1,4 @@
 version: 2
-multi-ecosystem-groups:
-  all-minor-and-patch:
-    schedule:
-      interval: weekly
-      day: monday
-      time: 06:00
-      timezone: UTC
 updates:
 - package-ecosystem: github-actions
   directory: /
@@ -25,7 +18,6 @@ updates:
       - patch
 - package-ecosystem: pip
   directory: /
-  multi-ecosystem-group: all-minor-and-patch
   open-pull-requests-limit: 10
   cooldown:
     default-days: 4
@@ -40,3 +32,8 @@ updates:
       update-types:
       - minor
       - patch
+  schedule:
+    interval: weekly
+    day: monday
+    time: 06:00
+    timezone: UTC
