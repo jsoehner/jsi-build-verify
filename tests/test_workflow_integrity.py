@@ -94,3 +94,14 @@ def test_default_google_model_is_not_deprecated() -> None:
     wf_text = WORKFLOW_PATH.read_text(encoding="utf-8")
     assert 'google)     MODEL="gemini-2.5-pro"' not in wf_text
     assert 'google)     MODEL="gemini-3.1-pro-preview"' in wf_text
+
+
+def test_commit_mode_auto_is_default_and_supported() -> None:
+    wf = _load_workflow()
+    on_block = wf.get("on") or wf.get(True)
+    assert on_block["workflow_call"]["inputs"]["commit_mode"]["default"] == "auto"
+    assert on_block["workflow_dispatch"]["inputs"]["commit_mode"]["default"] == "auto"
+    opts = set(on_block["workflow_dispatch"]["inputs"]["commit_mode"]["options"])
+    assert {"auto", "pr", "direct", "report-only"} == opts
+    wf_text = WORKFLOW_PATH.read_text(encoding="utf-8")
+    assert 'if [[ "$COMMIT_MODE" == "auto" ]]; then' in wf_text

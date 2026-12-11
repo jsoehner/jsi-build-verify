@@ -62,7 +62,8 @@ Traditional CI pipelines require custom per-repository build, start, and smoke-t
    - Runs only if `verification_status == 'pass'` and `commit_mode != report-only`.
    - Stages **exclusively** `docs/BUILD_VERIFICATION.md` and `README.md`.
    - Depending on `commit_mode`:
-     - `pr` *(default)*: Force-updates branch `docs/jsi-build-verify` and opens/updates a PR containing the verdict and token usage report in the PR body.
+     - `auto` *(default)*: Resolves to `report-only` on `pull_request` events (sticky PR comment only) and `direct` on `workflow_dispatch` / `push` / `schedule` events (commits `docs/BUILD_VERIFICATION.md` and updates the `README.md` badge with `[skip ci]`).
+     - `pr`: Force-updates branch `docs/jsi-build-verify` and opens/updates a PR containing the verdict and token usage report in the PR body.
      - `direct`: Commits with `[skip ci]` and pushes directly to the current branch.
      - `report-only`: Skips git commits/PRs and uploads outputs as artifacts only.
    - When `comment_on_pr: true` on `pull_request` events, posts or updates a sticky PR comment with the verdict and token usage summary.
@@ -118,7 +119,7 @@ jobs:
     uses: jsoehner/jsi-build-verify/.github/workflows/jsi-build-verify.yml@v1.0.0
     with:
       workflow_ref: v1.0.0
-      commit_mode: report-only
+      commit_mode: auto
       fail_on_error: true
       comment_on_pr: true
     secrets:
