@@ -6,7 +6,7 @@ Because `jsi-build-verify` runs an AI coding agent against your configured LLM p
 
 ## 1. Use a Low-Cost Model & `workflow_dispatch`-Only Trigger (2-Minute YAML Setup)
 
-In your repository's `.github/workflows/verify.yml`, remove the automatic `pull_request:` trigger and switch to `model: gemini-2.5-flash` with `thinking: low`:
+In your repository's `.github/workflows/verify.yml`, remove the automatic `pull_request:` trigger (favoring a weekly off-peak `schedule` + `workflow_dispatch`) and switch to `model: gemini-3.1-flash-lite` (or the evergreen `gemini-flash-lite-latest` alias, ~$0.25/1M input / $1.50/1M output) with `thinking: low`:
 
 ```yaml
 name: JSI Build & Functional Verification
@@ -20,12 +20,12 @@ permissions:
 
 jobs:
   verify:
-    uses: jsoehner/jsi-build-verify/.github/workflows/jsi-build-verify.yml@v1.0.1
+    uses: jsoehner/jsi-build-verify/.github/workflows/jsi-build-verify.yml@v1.0.5
     with:
-      workflow_ref: v1.0.1
-      model: gemini-2.5-flash
+      workflow_ref: v1.0.5
+      model: gemini-3.1-flash-lite
       thinking: low
-      commit_mode: report-only
+      commit_mode: auto
       fail_on_error: true
       comment_on_pr: false
     secrets:
@@ -36,8 +36,8 @@ jobs:
 
 **Why this helps:**
 - **Zero accidental runs:** Nothing runs until you explicitly click **Actions → JSI Build & Functional Verification → Run workflow** (or run `gh workflow run verify.yml`).
-- **Lower token & reasoning cost:** `gemini-2.5-flash` + `thinking: low` uses significantly cheaper tokens and fewer reasoning turns than `gemini-3.1-pro-preview` + `medium`.
-- **Repo-wide override option:** Instead of editing YAML across many repos, you can set repository or organization Actions variables `PI_MODEL=gemini-2.5-flash` and `PI_PROVIDER=google`.
+- **Lower token & reasoning cost:** `gemini-3.1-flash-lite` (or `gemini-flash-lite-latest`) + `thinking: low` (~$0.25/1M input, $1.50/1M output) is roughly **8× cheaper** than `gemini-3.1-pro-preview` + `medium`.
+- **Repo-wide override option:** Instead of editing YAML across many repos, you can set repository or organization Actions variables `PI_MODEL=gemini-3.1-flash-lite` (or `PI_MODEL=gemini-flash-lite-latest`) and `PI_PROVIDER=google`.
 
 ---
 

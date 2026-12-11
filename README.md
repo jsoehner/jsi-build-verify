@@ -8,7 +8,7 @@
 A self-contained reusable GitHub Actions workflow that runs the **`jeffs-automated-build-deploy-agent`** skill via the headless **Pi Coding Agent** (`@earendil-works/pi-coding-agent`) on GitHub-hosted runners for any repository.
 
 > [!WARNING]
-> **Cost of Operation:** Because this workflow invokes an LLM API (default `google` / `gemini-3.1-pro-preview`) once you configure your API key secret (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, etc.), **every triggered run incurs real LLM API charges**. Observed end-to-end verification costs range from **~$0.23/run** (Rust/WASM, ~278k tokens) to **~$0.40/run** (Node.js/Express + API + browser checks, ~460k tokens). To control spend, switch to `model: gemini-2.5-flash` with `thinking: low`, trigger via `workflow_dispatch` only on high-churn repos, and set API provider spend caps — see the 3-step guide in **[docs/COST_CONTROL.md](docs/COST_CONTROL.md)**.
+> **Cost of Operation:** Because this workflow invokes an LLM API (default `google` / `gemini-3.1-pro-preview`) once you configure your API key secret (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, etc.), **every triggered run incurs real LLM API charges**. Observed end-to-end verification costs range from **~$0.23/run** (Rust/WASM, ~278k tokens) to **~$0.40/run** (Node.js/Express + API + browser checks, ~460k tokens). To control spend, switch to `model: gemini-3.1-flash-lite` (or evergreen `gemini-flash-lite-latest`, ~$0.25/1M input) with `thinking: low`, restrict triggers to a weekly off-peak `schedule` + `workflow_dispatch`, and set API provider spend caps — see the 3-step guide in **[docs/COST_CONTROL.md](docs/COST_CONTROL.md)**.
 
 ---
 
@@ -94,7 +94,7 @@ jobs:
       # Optional: override provider/model (defaults: google / gemini-3.1-pro-preview)
       # provider: anthropic
       # model: claude-sonnet-4-5
-      commit_mode: pr
+      commit_mode: auto
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       # Optional: include if using Trusted OSS (jsigroup-oss) mTLS
@@ -147,12 +147,12 @@ permissions:
 
 jobs:
   verify:
-    uses: jsoehner/jsi-build-verify/.github/workflows/jsi-build-verify.yml@v1.0.1
+    uses: jsoehner/jsi-build-verify/.github/workflows/jsi-build-verify.yml@v1.0.5
     with:
-      workflow_ref: v1.0.1
-      model: gemini-2.5-flash
+      workflow_ref: v1.0.5
+      model: gemini-3.1-flash-lite
       thinking: low
-      commit_mode: report-only
+      commit_mode: auto
       fail_on_error: true
       comment_on_pr: false
     secrets:
@@ -201,7 +201,7 @@ Mirroring `jsi-bom-actions`, add a concise reference block to consumer repositor
 This repository integrates the [`jsoehner/jsi-build-verify`](https://github.com/jsoehner/jsi-build-verify) reusable GitHub Actions workflow ([`.github/workflows/verify.yml`](.github/workflows/verify.yml)) to automatically build, test, and functionally verify live behavior using an AI coding agent (Pi Agent) on pull requests and manual runs.
 
 > [!WARNING]
-> **Cost of Operation:** Configuring an LLM API key (`GEMINI_API_KEY` or another provider secret) incurs per-run API charges on every triggered PR or manual dispatch (typically **~$0.20–$0.45 per run** with `gemini-3.1-pro-preview`). Set provider spend limits, use a lighter model (e.g., `gemini-2.5-flash` with `thinking: low`), or restrict triggers to `workflow_dispatch` if you need tighter cost control.
+> **Cost of Operation:** Configuring an LLM API key (`GEMINI_API_KEY` or another provider secret) incurs per-run API charges on every triggered run (typically **~$0.20–$0.45 per run** with `gemini-3.1-pro-preview`). Set provider spend limits, use a lower-cost model (such as `gemini-3.1-flash-lite` or `gemini-flash-lite-latest` with `thinking: low`), or restrict triggers to a weekly off-peak `schedule` + `workflow_dispatch` to keep costs minimal.
 
 - **Latest Verification Report:** [`docs/BUILD_VERIFICATION.md`](docs/BUILD_VERIFICATION.md)
 - **Learn More:** [jsoehner/jsi-build-verify](https://github.com/jsoehner/jsi-build-verify)
@@ -295,7 +295,7 @@ checks:
 ### 7. High Token Usage or Job Timeout
 - **Cause**: Large monorepos, verbose test output, or heavy reasoning models can consume more tokens/time.
 - **Fix**:
-  - Switch to a faster/cheaper model such as `model: gemini-2.5-flash` and `thinking: low`.
+  - Switch to a faster/cheaper model such as `model: gemini-3.1-flash-lite` (or `gemini-flash-lite-latest`) with `thinking: low`.
   - Increase `timeout_minutes` (e.g., `timeout_minutes: 40`) for heavy Docker/Rust/Java builds.
   - Inspect the uploaded `pi-events.jsonl` and `token-usage.json` artifacts to see which tool calls drove token volume.
 

@@ -9,7 +9,7 @@ on:
         type: string
         default: ""
       model:
-        description: "Pi model ID (e.g. gemini-3.1-pro-preview, gemini-2.5-flash, claude-sonnet-4-5, gpt-5). Falls back to vars.PI_MODEL, then 'gemini-3.1-pro-preview' for google."
+        description: "Pi model ID (e.g. gemini-3.1-pro-preview, gemini-3.1-flash-lite, gemini-flash-lite-latest, claude-sonnet-4-5, gpt-5). Falls back to vars.PI_MODEL, then 'gemini-3.1-pro-preview' for google."
         required: false
         type: string
         default: ""
@@ -659,6 +659,7 @@ jobs:
 
           if [[ "$COMMIT_MODE" == "direct" ]]; then
             git commit -m "$COMMIT_MSG"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             BRANCH="docs/jsi-build-verify"

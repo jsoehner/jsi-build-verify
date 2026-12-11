@@ -105,3 +105,11 @@ def test_commit_mode_auto_is_default_and_supported() -> None:
     assert {"auto", "pr", "direct", "report-only"} == opts
     wf_text = WORKFLOW_PATH.read_text(encoding="utf-8")
     assert 'if [[ "$COMMIT_MODE" == "auto" ]]; then' in wf_text
+    assert 'git pull --rebase --autostash origin "${GITHUB_REF_NAME}"' in wf_text
+
+
+def test_docs_and_workflow_do_not_recommend_deprecated_gemini_25_flash() -> None:
+    for path in (WORKFLOW_PATH, REPO_ROOT / "README.md", REPO_ROOT / "docs" / "COST_CONTROL.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "gemini-2.5-flash" not in text, f"Deprecated gemini-2.5-flash found in {path.name}"
+        assert "gemini-3.1-flash-lite" in text
